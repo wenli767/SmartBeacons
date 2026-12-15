@@ -35,3 +35,12 @@ jobs:
           name: smart-beacons
           path: artifacts/SmartBeacons-v*.zip
           if-no-files-found: error
+
+  release-policy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v5
+      - name: Verify draft release retry policy
+        shell: bash
+        run: bash tests/release-policy-smoke.sh
