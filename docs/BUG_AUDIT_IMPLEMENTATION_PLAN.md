@@ -113,7 +113,10 @@ These are source traces, not independent Unity UI observations. Keyboard, contro
 ## 7. Actual execution and gaps
 - Static source, regression test, scripts, workflow and documentation inspection: **completed at baseline**.
 - Local automated execution and Unity-integration testing: **blocked (no dotnet, PowerShell, Windows game, or network clone)**.
-- Branch CI: **to be checked after commit**. CI passing cannot prove the modified tag-release path, because ordinary build runs do not execute that job.
+- **Implemented:** Fix `SB-REL-001` in `.github/workflows/release.yml` (commit `e5eeb595a5ee59f58c4671cec44f159dbf824cfb`); added mocked regression script and wired a dedicated Linux CI job. Draft PR: https://github.com/wenli767/SmartBeacons/pull/1.
+- **Regression:** Six isolated tests of the actual inline release shell passed locally and on GitHub Actions. The mock checks create, first upload, identical no-op, different archive rejection, download failure rejection and published-release rejection.
+- **Build CI:** https://github.com/wenli767/SmartBeacons/actions/runs/49476307326 at commit `1cda5c1fdbf7b24c1aa83a4cdc7bc14c4ec652f0`: both `release-policy` and `build` jobs succeeded; compilation had 0 errors / 0 warnings; **47 tests passed, 0 failed or skipped**; release ZIP packaged and CI artifact uploaded.
+- **Important distinction:** The new tag/draft-release job was **not** run against the real GitHub release; policy tests use mocked CLI, not live asset mutations. CI passing does not establish actual game behavior.
 - Deployment: **blocked until release gates and runtime verification are satisfied**. No production change, user data change or published release was made.
 - Agent Relay: no matching registered project as of the checked `PROJECTS.md`; this repository document is the current handoff rather than inventing a new Relay registration.
 
@@ -123,4 +126,4 @@ These are source traces, not independent Unity UI observations. Keyboard, contro
 - Can an authorized Windows game smoke test confirm focus, reveal, priority, save switching and vanilla restoration under the actual installed mod ecosystem?
 - If the answer to either critical release/runtime question is no, leave the PR unmerged and report the precise blocker.
 
-**Verdict until verified:** PARTIALLY COMPLETE / IMPLEMENTED — NOT DEPLOYED (as code lands on this branch); do not upgrade to VERIFIED DEPLOYED based on CI alone.
+**Current verdict: IMPLEMENTED — NOT DEPLOYED.** The release retry fix and regression tests are committed on the draft PR branch; CI build/test/package is green. **Do not merge/publish** without completing the release-policy approval and real-release verification gates. This repository has no mechanism to install into the user's Windows game remotely.
