@@ -43,7 +43,18 @@ jobs:
           test -f "$package"
           if draft="$(gh release view "$RELEASE_TAG" --json isDraft --jq .isDraft 2>/dev/null)"; then
             test "$draft" = true
-            gh release upload "$RELEASE_TAG" "$package"
+            assets="$(gh release view "$RELEASE_TAG" --json assets --jq '.assets[].name')"
+            if printf '%s\n' "$assets" | grep -Fxq -- "$package"; then
+              existing_dir="$(mktemp -d)"
+              gh release download "$RELEASE_TAG" --pattern "$package" --dir "$existing_dir"
+              if ! cmp -s "$package" "$existing_dir/$package"; then
+                echo "Existing draft asset differs from build; create a new version/tag." >&2
+                exit 1
+              fi
+              echo "Identical draft asset already exists; no upload required."
+            else
+              gh release upload "$RELEASE_TAG" "$package"
+            fi
             exit 0
           fi
           flags=(--verify-tag --draft --generate-notes --title "Smart Beacons ${RELEASE_TAG}")
